@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LogOut, RefreshCcw, Download, Search, Filter } from 'lucide-react';
+import { API_BASE_URL } from './config';
 
 export default function AdminDashboard({ onLogout }) {
   const [bookings, setBookings] = useState([]);
@@ -14,7 +15,7 @@ export default function AdminDashboard({ onLogout }) {
   const fetchBookings = async () => {
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:5000/api/bookings');
+      const response = await fetch(`${API_BASE_URL}/api/bookings`);
       if (!response.ok) throw new Error('Failed to fetch');
       const data = await response.json();
       setBookings(data);

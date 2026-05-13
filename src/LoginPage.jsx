@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Lock, User, ArrowRight, Loader2 } from 'lucide-react';
+import { API_BASE_URL } from './config';
 
 export default function LoginPage({ onLogin }) {
   const [username, setUsername] = useState('');
@@ -7,20 +8,34 @@ export default function LoginPage({ onLogin }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    // Static credentials
-    setTimeout(() => {
-      if (username === 'admin' && password === 'admin123') {
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        localStorage.setItem('admin_token', data.token);
         onLogin();
       } else {
-        setError('Invalid username or password');
-        setLoading(false);
+        setError(data.message || 'Invalid credentials');
       }
-    }, 1000);
+    } catch (err) {
+      console.error('Login error:', err);
+      setError('Connection failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
